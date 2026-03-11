@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CourtFill AI — GCC's #1 AI padel court management platform. AI matchmaking fills empty padel slots in seconds for players, coaches, and club owners.">
+  <title>CourtFill AI — Padel Court Management</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface2: #1e2631;
+      --border: rgba(255,255,255,.08);
+      --accent: #22c55e;
+      --accent2: #16a34a;
+      --text: #e6edf3;
+      --muted: #8b949e;
+      --danger: #ef4444;
+    }
+    body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; }
+
+    /* ── NAV ─────────────────────────────────────────── */
+    nav {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 28px; background: var(--surface);
+      border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100;
+    }
+    .logo { font-size: 20px; font-weight: 700; color: var(--accent); letter-spacing: -.5px; }
+    .nav-links { display: flex; gap: 24px; align-items: center; }
+    .nav-links a { color: var(--muted); text-decoration: none; font-size: 14px; transition: color .2s; }
+    .nav-links a:hover { color: var(--text); }
+    .btn-nav {
+      background: var(--accent); color: #fff; border: none; padding: 8px 18px;
+      border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; transition: background .2s;
+    }
+    .btn-nav:hover { background: var(--accent2); }
+
+    /* ── PAGES ───────────────────────────────────────── */
+    .page { display: none; }
+    .page.active { display: block; }
+
+    /* ── HERO ────────────────────────────────────────── */
+    .hero {
+      text-align: center; padding: 80px 20px 60px;
+      background: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(34,197,94,.12), transparent);
+    }
+    .hero-badge {
+      display: inline-block; background: rgba(34,197,94,.15); color: var(--accent);
+      border: 1px solid rgba(34,197,94,.3); border-radius: 20px;
+      padding: 4px 14px; font-size: 12px; font-weight: 600; margin-bottom: 20px; letter-spacing: .5px;
+    }
+    .hero h1 { font-size: clamp(32px, 6vw, 64px); font-weight: 800; line-height: 1.15; margin-bottom: 20px; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { font-size: 18px; color: var(--muted); max-width: 560px; margin: 0 auto 36px; line-height: 1.6; }
+    .hero-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--accent); color: #fff; border: none; padding: 14px 28px;
+      border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background .2s;
+    }
+    .btn-primary:hover { background: var(--accent2); }
+    .btn-outline {
+      background: transparent; color: var(--text); border: 1px solid var(--border);
+      padding: 14px 28px; border-radius: 10px; font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: border-color .2s;
+    }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* ── STATS ───────────────────────────────────────── */
+    .stats { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; padding: 40px 20px; }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 24px 32px; text-align: center; min-width: 140px;
+    }
+    .stat-num { font-size: 32px; font-weight: 800; color: var(--accent); }
+    .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* ── FEATURES ────────────────────────────────────── */
+    .section { padding: 60px 20px; max-width: 1100px; margin: 0 auto; }
+    .section-title { font-size: 28px; font-weight: 700; text-align: center; margin-bottom: 8px; }
+    .section-sub { color: var(--muted); text-align: center; margin-bottom: 40px; font-size: 15px; }
+    .features-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; }
+    .feature-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px 24px;
+    }
+    .feature-icon { font-size: 32px; margin-bottom: 14px; }
+    .feature-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+    .feature-card p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* ── HOW IT WORKS ────────────────────────────────── */
+    .steps { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+    .step {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 28px 24px; max-width: 280px; text-align: center;
+    }
+    .step-num {
+      width: 40px; height: 40px; background: var(--accent); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 16px; margin: 0 auto 14px;
+    }
+    .step h3 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+    .step p { font-size: 13px; color: var(--muted); line-height: 1.6; }
+
+    /* ── FAQ ─────────────────────────────────────────── */
+    #faqList { max-width: 700px; margin: 0 auto; display: flex; flex-direction: column; gap: 10px; }
+    .faq-item { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+    .faq-q {
+      width: 100%; background: none; border: none; color: var(--text);
+      padding: 16px 20px; font-size: 15px; font-weight: 600;
+      text-align: left; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    }
+    .faq-q:hover { background: rgba(255,255,255,.04); }
+    .faq-arrow { transition: transform .2s; font-style: normal; }
+    .faq-item.open .faq-arrow { transform: rotate(180deg); }
+    .faq-a { display: none; padding: 0 20px 16px; font-size: 14px; color: var(--muted); line-height: 1.7; }
+    .faq-item.open .faq-a { display: block; }
+
+    /* ── AUTH MODAL ──────────────────────────────────── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0;
+      background: rgba(0,0,0,.75); z-index: 200;
+      align-items: center; justify-content: center;
+    }
+    .modal-overlay.active { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 36px; width: 100%; max-width: 420px; position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 14px; right: 18px;
+      background: none; border: none; color: var(--muted); font-size: 22px; cursor: pointer;
+    }
+    .modal h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+    .form-group input, .form-group select {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; color: var(--text); font-size: 14px; outline: none;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+    .btn-auth {
+      width: 100%; background: var(--accent); color: #fff; border: none;
+      padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700;
+      cursor: pointer; margin-top: 8px; transition: background .2s;
+    }
+    .btn-auth:hover { background: var(--accent2); }
+    .auth-switch { text-align: center; margin-top: 16px; font-size: 13px; color: var(--muted); }
+    .auth-switch a { color: var(--accent); cursor: pointer; text-decoration: none; }
+
+    /* ── SIGN-UP ROLES ───────────────────────────────── */
+    .role-select-title { font-size: 14px; font-weight: 600; color: var(--muted); margin-bottom: 10px; }
+    .role-options { display: flex; gap: 10px; margin-bottom: 16px; }
+    .role-option {
+      flex: 1; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 10px; text-align: center;
+      cursor: pointer; transition: border-color .2s, background .2s;
+    }
+    .role-option:hover { border-color: var(--accent); }
+    .role-option.selected { border-color: var(--accent); background: rgba(34,197,94,.08); }
+    .role-option .role-icon { font-size: 24px; margin-bottom: 6px; }
+    .role-option .role-name { font-size: 12px; font-weight: 600; }
+
+    /* ── DASHBOARD ───────────────────────────────────── */
+    .dash-layout {
+      display: flex; min-height: calc(100vh - 57px);
+    }
+    .sidebar {
+      width: 240px; background: var(--surface); border-right: 1px solid var(--border);
+      padding: 24px 12px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;
+    }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 14px; border-radius: 10px; cursor: pointer;
+      font-size: 14px; font-weight: 500; color: var(--muted); transition: all .2s;
+    }
+    .sidebar-item:hover { background: rgba(255,255,255,.05); color: var(--text); }
+    .sidebar-item.active { background: rgba(34,197,94,.12); color: var(--accent); }
+    .sidebar-icon { font-size: 18px; }
+    .dash-content { flex: 1; padding: 32px; overflow-y: auto; }
+
+    /* ── PROFILE CARD ────────────────────────────────── */
+    .profile-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 28px; max-width: 600px;
+    }
+    .profile-header { display: flex; align-items: center; gap: 18px; margin-bottom: 24px; }
+    .avatar {
+      width: 72px; height: 72px; border-radius: 50%; background: var(--accent2);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; font-weight: 800; color: #fff; flex-shrink: 0;
+    }
+    .profile-name { font-size: 20px; font-weight: 700; }
+    .profile-role { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .profile-badge {
+      display: inline-block; background: rgba(34,197,94,.15); color: var(--accent);
+      border: 1px solid rgba(34,197,94,.3); border-radius: 20px;
+      padding: 2px 10px; font-size: 11px; font-weight: 600; margin-top: 6px;
+    }
+    .info-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 14px; }
+    .info-label { font-size: 12px; font-weight: 600; color: var(--muted); min-width: 100px; padding-top: 2px; }
+    .info-value { font-size: 14px; flex: 1; }
+    .info-input {
+      width: 100%; background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 7px 10px; color: var(--text); font-size: 14px; outline: none;
+    }
+    .info-input:focus { border-color: var(--accent); }
+    .edit-actions { display: flex; gap: 10px; margin-top: 20px; }
+    .btn-edit {
+      background: none; border: 1px solid var(--border); color: var(--text);
+      padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: border-color .2s;
+    }
+    .btn-edit:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-save {
+      background: var(--accent); color: #fff; border: none;
+      padding: 9px 18px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      cursor: pointer; transition: background .2s;
+    }
+    .btn-save:hover { background: var(--accent2); }
+    .btn-save:disabled { opacity: .6; cursor: not-allowed; }
+
+    /* ── AVAILABILITY ────────────────────────────────── */
+    .avail-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 20px;
+    }
+    .day-toggle {
+      background: var(--surface2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 4px; text-align: center;
+      cursor: pointer; font-size: 12px; font-weight: 600; transition: all .2s;
+    }
+    .day-toggle:hover { border-color: var(--accent); }
+    .day-toggle.active { background: rgba(34,197,94,.15); border-color: var(--accent); color: var(--accent); }
+    .day-abbr { font-size: 10px; color: var(--muted); }
+
+    /* ── BOOKINGS TABLE ──────────────────────────────── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: .5px; }
+    .badge {
+      display: inline-block; padding: 2px 10px; border-radius: 20px;
+      font-size: 11px; font-weight: 700;
+    }
+    .badge-green { background: rgba(34,197,94,.15); color: var(--accent); }
+    .badge-orange { background: rgba(249,115,22,.15); color: #fb923c; }
+    .badge-blue { background: rgba(59,130,246,.15); color: #60a5fa; }
+
+    /* ── FOOTER ──────────────────────────────────────── */
+    footer {
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 40px 20px; text-align: center;
+    }
+    .footer-logo { font-size: 22px; font-weight: 800; color: var(--accent); margin-bottom: 12px; }
+    .footer-links { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+    .footer-links a { color: var(--muted); text-decoration: none; font-size: 13px; }
+    .footer-links a:hover { color: var(--text); }
+    .footer-copy { font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+
+<!-- ═══ NAV ═══════════════════════════════════════════════════════ -->
+<nav>
+  <div class="logo">⚡ CourtFill AI</div>
+  <div class="nav-links">
+    <a href="#" onclick="showPage('home')">Home</a>
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#faq">FAQ</a>
+    <button class="btn-nav" onclick="openModal('signin')">Sign In</button>
+  </div>
+</nav>
+
+<!-- ═══ HOME PAGE ══════════════════════════════════════════════════ -->
+<div id="page-home" class="page active">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-badge">🇦🇪 GCC's #1 AI Padel Platform</div>
+    <h1>Fill Every Court.<br><span>Every Time.</span></h1>
+    <p>CourtFill AI uses intelligent matchmaking to fill empty padel slots in seconds — for players, coaches, and club owners across the GCC.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="openModal('signup')">Get Started Free</button>
+      <button class="btn-outline" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See How It Works</button>
+    </div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num">94%</div><div class="stat-label">Court Fill Rate</div></div>
+    <div class="stat-card"><div class="stat-num">12K+</div><div class="stat-label">Active Players</div></div>
+    <div class="stat-card"><div class="stat-num">340+</div><div class="stat-label">Partner Clubs</div></div>
+    <div class="stat-card"><div class="stat-num">28s</div><div class="stat-label">Avg. Match Time</div></div>
+  </div>
+
+  <!-- Features -->
+  <div class="section" id="features">
+    <div class="section-title">Everything You Need</div>
+    <div class="section-sub">One platform for players, coaches, and clubs.</div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <h3>AI Matchmaking</h3>
+        <p>Our algorithm finds the perfect match based on skill level, location, and availability — instantly.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📅</div>
+        <h3>Smart Scheduling</h3>
+        <p>Sync your calendar, set availability windows, and let CourtFill handle the rest automatically.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🏆</div>
+        <h3>Skill Ratings</h3>
+        <p>Dynamic ELO-style ratings that update after every match to ensure fair and fun games.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">💳</div>
+        <h3>Instant Payments</h3>
+        <p>Pay for courts and coaching sessions seamlessly with Apple Pay, Google Pay, or card.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Club Analytics</h3>
+        <p>Real-time dashboards show occupancy, revenue, and player trends for club managers.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔔</div>
+        <h3>Smart Notifications</h3>
+        <p>Push alerts for last-minute slots, match confirmations, and coaching reminders.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- How It Works -->
+  <div class="section" id="how">
+    <div class="section-title">How It Works</div>
+    <div class="section-sub">Three simple steps to fill your court.</div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h3>Create Your Profile</h3>
+        <p>Sign up as a player, coach, or club owner and set your preferences, skill level, and availability.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h3>AI Finds Matches</h3>
+        <p>Our engine scans thousands of profiles in milliseconds to find the perfect match for your slot.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h3>Play & Get Paid</h3>
+        <p>Confirm your booking, show up and play. Payments and ratings update automatically after the game.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="section" id="faq">
+    <div class="section-title">Frequently Asked Questions</div>
+    <div class="section-sub">Have questions? We have answers.</div>
+    <div id="faqList">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(0)" aria-expanded="false">
+          How does the AI matchmaking work? <i class="faq-arrow">▾</i>
+        </button>
+        <div class="faq-a">Our AI analyzes player skill ratings, location, preferred times, and past game history to suggest the most compatible matches. It learns and improves with every game played.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(1)" aria-expanded="false">
+          Is CourtFill AI free to use? <i class="faq-arrow">▾</i>
+        </button>
+        <div class="faq-a">Players can use the basic matchmaking for free. Clubs and coaches have a 30-day free trial. Premium plans unlock advanced analytics, priority support, and unlimited bookings.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(2)" aria-expanded="false">
+          Which countries are supported? <i class="faq-arrow">▾</i>
+        </button>
+        <div class="faq-a">We currently operate in UAE, Saudi Arabia, Qatar, Kuwait, Bahrain, and Oman. We're expanding to Egypt, Jordan, and Europe in Q3 2026.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(3)" aria-expanded="false">
+          How are skill ratings calculated? <i class="faq-arrow">▾</i>
+        </button>
+        <div class="faq-a">We use a modified ELO algorithm that accounts for your opponent's rating, match duration, and score margin. Ratings update within 15 minutes of a match ending.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(4)" aria-expanded="false">
+          Can I book courts without a match? <i class="faq-arrow">▾</i>
+        </button>
+        <div class="faq-a">Absolutely! You can browse available courts in your area and book directly. The AI will suggest compatible players to fill any open slots on your booking.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(5)" aria-expanded="false">
+          How do clubs integrate with CourtFill? <i class="faq-arrow">▾</i>
+        </button>
+        <div class="faq-a">Clubs connect their existing court management system via our API, or use our standalone dashboard. Setup takes less than 30 minutes and our team guides you through every step.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-logo">⚡ CourtFill AI</div>
+    <div class="footer-links">
+      <a href="#">About</a>
+      <a href="#">Pricing</a>
+      <a href="#">Blog</a>
+      <a href="#">Careers</a>
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="footer-copy">© 2026 CourtFill AI · All rights reserved</div>
+  </footer>
+</div>
+
+<!-- ═══ DASHBOARD PAGE ═════════════════════════════════════════════ -->
+<div id="page-dashboard" class="page">
+  <div class="dash-layout">
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-item active" onclick="showDashSection('profile')">
+        <span class="sidebar-icon">👤</span> Profile
+      </div>
+      <div class="sidebar-item" onclick="showDashSection('bookings')">
+        <span class="sidebar-icon">📅</span> Bookings
+      </div>
+      <div class="sidebar-item" onclick="showDashSection('availability')">
+        <span class="sidebar-icon">🕐</span> Availability
+      </div>
+      <div class="sidebar-item" onclick="showDashSection('matches')">
+        <span class="sidebar-icon">🏆</span> Matches
+      </div>
+      <div class="sidebar-item" onclick="showDashSection('analytics')" id="sidebarAnalytics" style="display:none">
+        <span class="sidebar-icon">📊</span> Analytics
+      </div>
+      <div style="margin-top:auto">
+        <div class="sidebar-item" onclick="signOut()" style="color:#ef4444">
+          <span class="sidebar-icon">🚪</span> Sign Out
+        </div>
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="dash-content">
+
+      <!-- Profile Section -->
+      <div id="dash-profile" class="dash-section">
+
+        <!-- Player profile view -->
+        <div id="profile-player-view">
+          <div class="profile-card">
+            <div class="profile-header">
+              <div class="avatar" id="playerAvatar">A</div>
+              <div>
+                <div class="profile-name" id="playerDisplayName">Ahmed Al-Rashidi</div>
+                <div class="profile-role">Padel Player · Dubai, UAE</div>
+                <span class="profile-badge">⭐ Pro Player</span>
+              </div>
+            </div>
+            <div class="info-row"><span class="info-label">Email</span><span class="info-value">ahmed@example.com</span></div>
+            <div class="info-row"><span class="info-label">Phone</span><span class="info-value">+971 50 123 4567</span></div>
+            <div class="info-row"><span class="info-label">Level</span><span class="info-value">Advanced (ELO 1420)</span></div>
+            <div class="info-row"><span class="info-label">Preferred Court</span><span class="info-value">Padel Pro Dubai — Court 3</span></div>
+            <div class="info-row"><span class="info-label">Member Since</span><span class="info-value">January 2026</span></div>
+            <div class="edit-actions">
+              <button class="btn-edit" onclick="toggleEdit('player')">✏️ Edit Profile</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Player profile edit -->
+        <div id="profile-player-edit" style="display:none">
+          <div class="profile-card">
+            <h3 style="margin-bottom:20px;font-size:18px">Edit Profile</h3>
+            <div class="form-group"><label>Full Name</label><input class="info-input" id="editPlayerName" value="Ahmed Al-Rashidi" /></div>
+            <div class="form-group"><label>Phone</label><input class="info-input" id="editPlayerPhone" value="+971 50 123 4567" /></div>
+            <div class="form-group"><label>Skill Level</label>
+              <select class="info-input" id="editPlayerLevel">
+                <option>Beginner</option><option>Intermediate</option><option selected>Advanced</option><option>Pro</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Preferred Club / Court</label><input class="info-input" id="editPlayerCourt" value="Padel Pro Dubai — Court 3" /></div>
+            <div class="edit-actions">
+              <button class="btn-edit" onclick="toggleEdit('player')">Cancel</button>
+              <button class="btn-save" id="savePlayerBtn" onclick="saveProfile('player', this)">Save Changes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coach profile view -->
+        <div id="profile-coach-view" style="display:none">
+          <div class="profile-card">
+            <div class="profile-header">
+              <div class="avatar" id="coachAvatar" style="background:#7c3aed">S</div>
+              <div>
+                <div class="profile-name" id="coachDisplayName">Sara Mansouri</div>
+                <div class="profile-role">Certified Coach · Abu Dhabi, UAE</div>
+                <span class="profile-badge">🎓 Certified Pro Coach</span>
+              </div>
+            </div>
+            <div class="info-row"><span class="info-label">Email</span><span class="info-value">sara@example.com</span></div>
+            <div class="info-row"><span class="info-label">Phone</span><span class="info-value">+971 55 987 6543</span></div>
+            <div class="info-row"><span class="info-label">Speciality</span><span class="info-value">Youth Development, Fitness Training</span></div>
+            <div class="info-row"><span class="info-label">Hourly Rate</span><span class="info-value">AED 250 / hour</span></div>
+            <div class="info-row"><span class="info-label">Sessions Done</span><span class="info-value">184 sessions</span></div>
+            <div class="edit-actions">
+              <button class="btn-edit" onclick="toggleEdit('coach')">✏️ Edit Profile</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coach profile edit -->
+        <div id="profile-coach-edit" style="display:none">
+          <div class="profile-card">
+            <h3 style="margin-bottom:20px;font-size:18px">Edit Coach Profile</h3>
+            <div class="form-group"><label>Full Name</label><input class="info-input" id="editCoachName" value="Sara Mansouri" /></div>
+            <div class="form-group"><label>Phone</label><input class="info-input" id="editCoachPhone" value="+971 55 987 6543" /></div>
+            <div class="form-group"><label>Speciality</label><input class="info-input" id="editCoachSpec" value="Youth Development, Fitness Training" /></div>
+            <div class="form-group"><label>Hourly Rate (AED)</label><input class="info-input" type="number" id="editCoachRate" value="250" /></div>
+            <div class="edit-actions">
+              <button class="btn-edit" onclick="toggleEdit('coach')">Cancel</button>
+              <button class="btn-save" id="saveCoachBtn" onclick="saveProfile('coach', this)">Save Changes</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Club profile view -->
+        <div id="profile-club-view" style="display:none">
+          <div class="profile-card">
+            <div class="profile-header">
+              <div class="avatar" id="clubAvatar" style="background:#0ea5e9">P</div>
+              <div>
+                <div class="profile-name" id="clubDisplayName">Padel Pro Dubai</div>
+                <div class="profile-role">Club Owner · Dubai, UAE</div>
+                <span class="profile-badge">🏟️ Partner Club</span>
+              </div>
+            </div>
+            <div class="info-row"><span class="info-label">Email</span><span class="info-value">info@padelprodubai.ae</span></div>
+            <div class="info-row"><span class="info-label">Phone</span><span class="info-value">+971 4 321 9876</span></div>
+            <div class="info-row"><span class="info-label">Courts</span><span class="info-value">8 courts (6 indoor, 2 outdoor)</span></div>
+            <div class="info-row"><span class="info-label">Address</span><span class="info-value">Al Quoz, Dubai, UAE</span></div>
+            <div class="info-row"><span class="info-label">Avg. Fill Rate</span><span class="info-value">91% this month</span></div>
+            <div class="edit-actions">
+              <button class="btn-edit" onclick="toggleEdit('club')">✏️ Edit Profile</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Club profile edit -->
+        <div id="profile-club-edit" style="display:none">
+          <div class="profile-card">
+            <h3 style="margin-bottom:20px;font-size:18px">Edit Club Profile</h3>
+            <div class="form-group"><label>Club Name</label><input class="info-input" id="editClubName" value="Padel Pro Dubai" /></div>
+            <div class="form-group"><label>Phone</label><input class="info-input" id="editClubPhone" value="+971 4 321 9876" /></div>
+            <div class="form-group"><label>Number of Courts</label><input class="info-input" type="number" id="editClubCourts" value="8" /></div>
+            <div class="form-group"><label>Address</label><input class="info-input" id="editClubAddress" value="Al Quoz, Dubai, UAE" /></div>
+            <div class="edit-actions">
+              <button class="btn-edit" onclick="toggleEdit('club')">Cancel</button>
+              <button class="btn-save" id="saveClubBtn" onclick="saveProfile('club', this)">Save Changes</button>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /dash-profile -->
+
+      <!-- Bookings Section -->
+      <div id="dash-bookings" class="dash-section" style="display:none">
+        <h2 style="margin-bottom:24px;font-size:22px">My Bookings</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Time</th><th>Court</th><th>Opponent</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Fri, 7 Mar 2026</td><td>18:00 – 19:30</td><td>Padel Pro Dubai – Court 3</td><td>Khalid M.</td><td><span class="badge badge-green">Confirmed</span></td></tr>
+              <tr><td>Sat, 8 Mar 2026</td><td>09:00 – 10:30</td><td>GreenZone Padel – Court 1</td><td>TBD</td><td><span class="badge badge-orange">Pending</span></td></tr>
+              <tr><td>Mon, 10 Mar 2026</td><td>20:00 – 21:30</td><td>Padel Pro Dubai – Court 5</td><td>Rami T.</td><td><span class="badge badge-blue">AI Matched</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Availability Section -->
+      <div id="dash-availability" class="dash-section" style="display:none">
+        <h2 style="margin-bottom:8px;font-size:22px">Set Availability</h2>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:24px">Select your available days so CourtFill AI can find matches for you.</p>
+        <div class="avail-grid">
+          <div class="day-toggle active" id="day-Mon" tabindex="0" role="checkbox" aria-checked="true"
+               onclick="toggleDay('Mon')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDay('Mon')}">
+            Mon<br><span class="day-abbr">Available</span>
+          </div>
+          <div class="day-toggle active" id="day-Tue" tabindex="0" role="checkbox" aria-checked="true"
+               onclick="toggleDay('Tue')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDay('Tue')}">
+            Tue<br><span class="day-abbr">Available</span>
+          </div>
+          <div class="day-toggle" id="day-Wed" tabindex="0" role="checkbox" aria-checked="false"
+               onclick="toggleDay('Wed')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDay('Wed')}">
+            Wed<br><span class="day-abbr">Off</span>
+          </div>
+          <div class="day-toggle active" id="day-Thu" tabindex="0" role="checkbox" aria-checked="true"
+               onclick="toggleDay('Thu')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDay('Thu')}">
+            Thu<br><span class="day-abbr">Available</span>
+          </div>
+          <div class="day-toggle active" id="day-Fri" tabindex="0" role="checkbox" aria-checked="true"
+               onclick="toggleDay('Fri')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDay('Fri')}">
+            Fri<br><span class="day-abbr">Available</span>
+          </div>
+          <div class="day-toggle" id="day-Sat" tabindex="0" role="checkbox" aria-checked="false"
+               onclick="toggleDay('Sat')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDay('Sat')}">
+            Sat<br><span class="day-abbr">Off</span>
+          </div>
+          <div class="day-toggle" id="day-Sun" tabindex="0" role="checkbox" aria-checked="false"
+               onclick="toggleDay('Sun')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleDay('Sun')}">
+            Sun<br><span class="day-abbr">Off</span>
+          </div>
+        </div>
+        <button class="btn-primary" style="font-size:14px;padding:10px 22px" onclick="saveAvailability()">Save Availability</button>
+      </div>
+
+      <!-- Matches Section -->
+      <div id="dash-matches" class="dash-section" style="display:none">
+        <h2 style="margin-bottom:24px;font-size:22px">Match History</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Opponent</th><th>Score</th><th>Result</th><th>ELO Δ</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>3 Mar 2026</td><td>Khalid M.</td><td>6-4, 6-3</td><td><span class="badge badge-green">Win</span></td><td style="color:var(--accent)">+18</td></tr>
+              <tr><td>1 Mar 2026</td><td>Omar F.</td><td>4-6, 6-7</td><td><span class="badge badge-orange">Loss</span></td><td style="color:#ef4444">-12</td></tr>
+              <tr><td>27 Feb 2026</td><td>Rami T.</td><td>6-2, 7-5</td><td><span class="badge badge-green">Win</span></td><td style="color:var(--accent)">+22</td></tr>
+              <tr><td>24 Feb 2026</td><td>Hassan K.</td><td>7-6, 6-4</td><td><span class="badge badge-green">Win</span></td><td style="color:var(--accent)">+15</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Analytics Section (club only) -->
+      <div id="dash-analytics" class="dash-section" style="display:none">
+        <h2 style="margin-bottom:8px;font-size:22px">Club Analytics</h2>
+        <p style="color:var(--muted);font-size:14px;margin-bottom:24px">Performance overview for Padel Pro Dubai.</p>
+        <div class="stats" style="justify-content:flex-start;padding:0 0 24px">
+          <div class="stat-card"><div class="stat-num">91%</div><div class="stat-label">Fill Rate</div></div>
+          <div class="stat-card"><div class="stat-num">AED 48K</div><div class="stat-label">Revenue (Mar)</div></div>
+          <div class="stat-card"><div class="stat-num">1,240</div><div class="stat-label">Bookings (Mar)</div></div>
+          <div class="stat-card"><div class="stat-num">4.8★</div><div class="stat-label">Avg. Rating</div></div>
+        </div>
+      </div>
+
+    </div><!-- /dash-content -->
+  </div>
+</div><!-- /page-dashboard -->
+
+<!-- ═══ SIGN-IN MODAL ══════════════════════════════════════════════ -->
+<div id="modal-signin" class="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signin')" aria-label="Close">✕</button>
+    <h2>Welcome back 👋</h2>
+    <p class="modal-sub">Sign in to your CourtFill AI account.</p>
+    <!-- Fix 1: Single display:none, align-items and gap retained for flex toggling -->
+    <div id="signinError" style="display:none;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.2);border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13px;color:#FCA5A5;align-items:center;gap:8px">
+      ⚠️ <span id="signinErrorMsg">Invalid email or password.</span>
+    </div>
+    <div class="form-group">
+      <label for="signinEmail">Email</label>
+      <input type="email" id="signinEmail" placeholder="you@example.com" autocomplete="email" />
+    </div>
+    <div class="form-group">
+      <label for="signinPassword">Password</label>
+      <input type="password" id="signinPassword" placeholder="••••••••" autocomplete="current-password" />
+    </div>
+    <button class="btn-auth" onclick="handleSignIn()">Sign In</button>
+    <div class="auth-switch">Don't have an account? <a onclick="switchModal('signin','signup')">Sign up free</a></div>
+  </div>
+</div>
+
+<!-- ═══ SIGN-UP MODAL ══════════════════════════════════════════════ -->
+<div id="modal-signup" class="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signup')" aria-label="Close">✕</button>
+    <h2>Join CourtFill AI 🎾</h2>
+    <p class="modal-sub">Create your free account in seconds.</p>
+    <div class="form-group">
+      <label for="signupName">Full Name</label>
+      <input type="text" id="signupName" placeholder="Ahmed Al-Rashidi" autocomplete="name" />
+    </div>
+    <div class="form-group">
+      <label for="signupEmail">Email</label>
+      <input type="email" id="signupEmail" placeholder="you@example.com" autocomplete="email" />
+    </div>
+    <div class="form-group">
+      <label for="signupPassword">Password</label>
+      <input type="password" id="signupPassword" placeholder="••••••••" autocomplete="new-password" />
+    </div>
+    <div class="role-select-title">I am a…</div>
+    <div class="role-options">
+      <!-- Fix 5: tabindex, role="button", and onkeydown for keyboard accessibility -->
+      <div class="role-option selected" id="rolePlayer"
+           onclick="selectRole('player')"
+           tabindex="0" role="button"
+           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectRole('player')}">
+        <div class="role-icon">🎾</div>
+        <div class="role-name">Player</div>
+      </div>
+      <div class="role-option" id="roleCoach"
+           onclick="selectRole('coach')"
+           tabindex="0" role="button"
+           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectRole('coach')}">
+        <div class="role-icon">🎓</div>
+        <div class="role-name">Coach</div>
+      </div>
+      <div class="role-option" id="roleClub"
+           onclick="selectRole('club')"
+           tabindex="0" role="button"
+           onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectRole('club')}">
+        <div class="role-icon">🏟️</div>
+        <div class="role-name">Club Owner</div>
+      </div>
+    </div>
+    <button class="btn-auth" onclick="handleSignUp()">Create Account</button>
+    <div class="auth-switch">Already have an account? <a onclick="switchModal('signup','signin')">Sign in</a></div>
+  </div>
+</div>
+
+<script>
+  // ── State ──────────────────────────────────────────────────────────
+  let currentRole = 'player'
+  let currentUser = null
+
+  // ── Page navigation ────────────────────────────────────────────────
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'))
+    const pg = document.getElementById('page-' + name)
+    if (pg) pg.classList.add('active')
+  }
+
+  // ── Modal helpers ──────────────────────────────────────────────────
+  function openModal(name) {
+    document.getElementById('modal-' + name).classList.add('active')
+  }
+  function closeModal(name) {
+    document.getElementById('modal-' + name).classList.remove('active')
+  }
+  function switchModal(from, to) {
+    closeModal(from)
+    openModal(to)
+  }
+
+  // Close modals on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('active')
+    })
+  })
+
+  // ── Role selection ─────────────────────────────────────────────────
+  function selectRole(role) {
+    currentRole = role
+    document.querySelectorAll('.role-option').forEach(el => el.classList.remove('selected'))
+    const map = { player: 'rolePlayer', coach: 'roleCoach', club: 'roleClub' }
+    const el = document.getElementById(map[role])
+    if (el) el.classList.add('selected')
+  }
+
+  // ── Sign-in ────────────────────────────────────────────────────────
+  function showError(msg) {
+    const el = document.getElementById('signinError')
+    const msgEl = document.getElementById('signinErrorMsg')
+    if (msgEl) msgEl.textContent = msg
+    el.style.display = 'flex'
+  }
+  function hideError() {
+    document.getElementById('signinError').style.display = 'none'
+  }
+
+  function handleSignIn() {
+    const email = document.getElementById('signinEmail').value.trim()
+    const pass  = document.getElementById('signinPassword').value
+
+    hideError()
+    if (!email || !pass) { showError('Please enter your email and password.'); return }
+
+    // Demo: accept any non-empty credentials → determine role by email keyword
+    let role = 'player'
+    if (email.includes('coach')) role = 'coach'
+    else if (email.includes('club')) role = 'club'
+
+    currentUser = { email, role }
+    closeModal('signin')
+    loadDashboard(role)
+  }
+
+  // ── Sign-up ────────────────────────────────────────────────────────
+  function handleSignUp() {
+    const name  = document.getElementById('signupName').value.trim()
+    const email = document.getElementById('signupEmail').value.trim()
+    const pass  = document.getElementById('signupPassword').value
+
+    if (!name || !email || !pass) { alert('Please fill in all fields.'); return }
+
+    currentUser = { name, email, role: currentRole }
+    closeModal('signup')
+    loadDashboard(currentRole)
+  }
+
+  // ── Dashboard ──────────────────────────────────────────────────────
+  function loadDashboard(role) {
+    // Hide all role profile panels
+    ;['player','coach','club'].forEach(r => {
+      const view = document.getElementById('profile-' + r + '-view')
+      const edit = document.getElementById('profile-' + r + '-edit')
+      if (view) view.style.display = 'none'
+      if (edit) edit.style.display = 'none'
+    })
+
+    // Show correct role view
+    const view = document.getElementById('profile-' + role + '-view')
+    if (view) view.style.display = 'block'
+
+    // Show analytics sidebar item for clubs only
+    const analyticsItem = document.getElementById('sidebarAnalytics')
+    if (analyticsItem) analyticsItem.style.display = role === 'club' ? 'flex' : 'none'
+
+    showDashSection('profile')
+    showPage('dashboard')
+  }
+
+  function showDashSection(name) {
+    document.querySelectorAll('.dash-section').forEach(s => s.style.display = 'none')
+    const sec = document.getElementById('dash-' + name)
+    if (sec) sec.style.display = 'block'
+
+    document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'))
+    const items = document.querySelectorAll('.sidebar-item')
+    items.forEach(item => {
+      if (item.textContent.trim().toLowerCase().includes(name)) {
+        item.classList.add('active')
+      }
+    })
+  }
+
+  // ── Profile edit toggle ────────────────────────────────────────────
+  function toggleEdit(role) {
+    const view = document.getElementById('profile-' + role + '-view')
+    const edit = document.getElementById('profile-' + role + '-edit')
+    if (!view || !edit) return
+    const isEditing = edit.style.display !== 'none'
+    view.style.display = isEditing ? 'block' : 'none'
+    edit.style.display = isEditing ? 'none'  : 'block'
+  }
+
+  // Fix 2: saveProfile accepts btn as explicit parameter instead of using implicit event.target
+  function saveProfile(role, btn) {
+    const saveBtn = btn
+    saveBtn.disabled = true
+    saveBtn.textContent = 'Saving…'
+
+    setTimeout(() => {
+      if (role === 'player') {
+        const name = document.getElementById('editPlayerName').value.trim()
+        document.getElementById('playerDisplayName').textContent = name
+        document.getElementById('playerAvatar').textContent = name.charAt(0).toUpperCase()
+      } else if (role === 'coach') {
+        const name = document.getElementById('editCoachName').value.trim()
+        document.getElementById('coachDisplayName').textContent = name
+        document.getElementById('coachAvatar').textContent = name.charAt(0).toUpperCase()
+      } else if (role === 'club') {
+        const name = document.getElementById('editClubName').value.trim()
+        document.getElementById('clubDisplayName').textContent = name
+        document.getElementById('clubAvatar').textContent = name.charAt(0).toUpperCase()
+      }
+      saveBtn.disabled = false
+      saveBtn.textContent = 'Save Changes'
+      toggleEdit(role)
+    }, 800)
+  }
+
+  // ── Day availability toggle ────────────────────────────────────────
+  function toggleDay(day) {
+    const el = document.getElementById('day-' + day)
+    if (!el) return
+    const isActive = el.classList.toggle('active')
+    el.setAttribute('aria-checked', isActive)
+    el.querySelector('.day-abbr').textContent = isActive ? 'Available' : 'Off'
+  }
+
+  function saveAvailability() {
+    const days = []
+    ;['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].forEach(d => {
+      if (document.getElementById('day-' + d).classList.contains('active')) days.push(d)
+    })
+    alert('Availability saved: ' + (days.length ? days.join(', ') : 'No days selected'))
+  }
+
+  // ── FAQ toggle (Fix 6: aria-expanded support) ──────────────────────
+  function toggleFaq(i) {
+    const items = document.querySelectorAll('#faqList .faq-item')
+    const isOpen = items[i].classList.contains('open')
+
+    // Close all
+    items.forEach((item, j) => {
+      item.classList.remove('open')
+      const btn = item.querySelector('.faq-q')
+      if (btn) btn.setAttribute('aria-expanded', 'false')
+    })
+
+    // Open clicked (if it wasn't already open)
+    if (!isOpen) {
+      items[i].classList.add('open')
+      const btn = items[i].querySelector('.faq-q')
+      if (btn) btn.setAttribute('aria-expanded', 'true')
+    }
+  }
+
+  // ── Sign out ───────────────────────────────────────────────────────
+  function signOut() {
+    currentUser = null
+    showPage('home')
+  }
+</script>
+</body>
+</html>
